@@ -18,8 +18,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          sed -i 's/1\.21\.11+build\.+/1.21.11+build.3/' mod/build.gradle
           if ! gradle -p mod build --stacktrace 2>&1 | tee gradle.log; then
-            MSG=$(grep -E -A6 'error:|What went wrong|Caused by' gradle.log | head -40)
+            MSG=$(grep -E -A6 'error:|What went wrong' gradle.log | head -40)
             MSG="${MSG//'%'/'%25'}"
             MSG="${MSG//$'\r'/}"
             echo "::error title=Gradle hatasi::${MSG//$'\n'/'%0A'}"
