@@ -29,7 +29,7 @@ jobs:
           mkdir -p assets/mods
           cp mod/build/libs/gaksmc-cosmetics-1.0.0.jar assets/mods/gaksmc-cosmetics.jar
       - run: npm install
-      - run: npx electron-builder --win
+      - run: npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: GaksMC-Windows
