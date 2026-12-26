@@ -1,0 +1,35 @@
+name: Build GaksMC
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.9.4 }
+      - name: Modu derle
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! gradle -p mod build --stacktrace 2>&1 | tee gradle.log; then
+            MSG=$(grep -E -A6 'error:|What went wrong|Caused by' gradle.log | head -40)
+            MSG="${MSG//'%'/'%25'}"
+            MSG="${MSG//$'\r'/}"
+            echo "::error title=Gradle hatasi::${MSG//$'\n'/'%0A'}"
+            exit 1
+          fi
+          mkdir -p assets/mods
+          cp mod/build/libs/gaksmc-cosmetics-1.0.0.jar assets/mods/gaksmc-cosmetics.jar
+      - run: npm install
+      - run: npx electron-builder --win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GaksMC-Windows
+          path: dist/*.exe
